@@ -1,0 +1,125 @@
+-- OXYLUS_PROTOCOL: SEMWOK HUB (CHARACTER FINDER)
+local UIS = game:GetService("UserInputService")
+local player = game.Players.LocalPlayer
+local char = player.Character or player.CharacterAdded:Wait()
+
+-- 1. PEMBUATAN UI DASAR
+local screenGui = Instance.new("ScreenGui")
+screenGui.Name = "SemWok Hub"
+screenGui.ResetOnSpawn = false
+screenGui.Parent = player.PlayerGui
+
+-- Tombol Buka/Tutup
+local toggleBtn = Instance.new("TextButton")
+toggleBtn.Name = "Toggle"
+toggleBtn.Size = UDim2.new(0, 50, 0, 50)
+toggleBtn.Position = UDim2.new(0, 10, 0.5, -25)
+toggleBtn.BackgroundColor3 = Color3.fromRGB(30, 30, 30)
+toggleBtn.Text = "Open" -- Sesuai request
+toggleBtn.TextColor3 = Color3.new(1, 1, 1)
+toggleBtn.Parent = screenGui
+Instance.new("UICorner", toggleBtn)
+
+-- Main Frame
+local mainFrame = Instance.new("Frame")
+mainFrame.Name = "MainFrame"
+mainFrame.Size = UDim2.new(0.4, 0, 0.45, 0) -- Disesuaikan agar lebih pendek
+mainFrame.Position = UDim2.new(0.5, -100, 0.5, -100)
+mainFrame.BackgroundColor3 = Color3.fromRGB(20, 20, 20)
+mainFrame.Visible = false
+mainFrame.Active = true
+mainFrame.Parent = screenGui
+Instance.new("UICorner", mainFrame)
+
+-- Judul
+local title = Instance.new("TextLabel")
+title.Size = UDim2.new(1, 0, 0, 40)
+title.BackgroundColor3 = Color3.fromRGB(40, 40, 40)
+title.Text = "  SemWok Hub"
+title.TextColor3 = Color3.new(1, 1, 1)
+title.TextXAlignment = Enum.TextXAlignment.Left
+title.Parent = mainFrame
+Instance.new("UICorner", title)
+
+-- Footer YouTube
+local footer = Instance.new("TextLabel", mainFrame)
+footer.Size = UDim2.new(1, 0, 0, 30)
+footer.Position = UDim2.new(0, 0, 1, -30)
+footer.BackgroundTransparency = 1
+footer.Text = "YouTube: SemWok"
+footer.TextColor3 = Color3.new(0.7, 0.7, 0.7)
+footer.TextSize = 12
+
+-- Container
+local container = Instance.new("ScrollingFrame")
+container.Size = UDim2.new(1, -10, 1, -80)
+container.Position = UDim2.new(0, 5, 0, 45)
+container.BackgroundTransparency = 1
+container.CanvasSize = UDim2.new(0, 0, 0, 0)
+container.ScrollBarThickness = 4
+container.Parent = mainFrame
+
+local layout = Instance.new("UIListLayout", container)
+layout.Padding = UDim.new(0, 6)
+layout.HorizontalAlignment = Enum.HorizontalAlignment.Center
+
+-- 2. SISTEM DRAG
+local dragging, dragStart, startPos
+title.InputBegan:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.Touch or input.UserInputType == Enum.UserInputType.MouseButton1 then
+        dragging = true
+        dragStart = input.Position
+        startPos = mainFrame.Position
+    end
+end)
+
+UIS.InputChanged:Connect(function(input)
+    if dragging then
+        local delta = input.Position - dragStart
+        mainFrame.Position = UDim2.new(startPos.X.Scale, startPos.X.Offset + delta.X, startPos.Y.Scale, startPos.Y.Offset + delta.Y)
+    end
+end)
+
+UIS.InputEnded:Connect(function() dragging = false end)
+
+-- 3. FITUR
+local function addFoundCharacterFeature()
+    local frame = Instance.new("Frame", container)
+    frame.Size = UDim2.new(0.92, 0, 0, 85)
+    frame.BackgroundColor3 = Color3.fromRGB(30, 30, 30)
+    Instance.new("UICorner", frame)
+
+    local textBox = Instance.new("TextBox", frame)
+    textBox.Size = UDim2.new(0.94, 0, 0, 30)
+    textBox.Position = UDim2.new(0.03, 0, 0.1, 0)
+    textBox.BackgroundColor3 = Color3.fromRGB(45, 45, 45)
+    textBox.PlaceholderText = "Brainrot name"
+    textBox.TextColor3 = Color3.new(1, 1, 1)
+    Instance.new("UICorner", textBox)
+
+    local btn = Instance.new("TextButton", frame)
+    btn.Size = UDim2.new(0.94, 0, 0, 32)
+    btn.Position = UDim2.new(0.03, 0, 0.52, 0)
+    btn.BackgroundColor3 = Color3.fromRGB(0, 120, 150)
+    btn.Text = "Give Character!"
+    btn.TextColor3 = Color3.new(1, 1, 1)
+    Instance.new("UICorner", btn)
+
+    btn.MouseButton1Click:Connect(function()
+        local isi = textBox.Text
+        if isi ~= "" then
+            pcall(function()
+                game:GetService("ReplicatedStorage"):WaitForChild("Remotes"):WaitForChild("Character"):WaitForChild("FoundCharacter"):FireServer(isi)
+            end)
+        end
+    end)
+end
+
+addFoundCharacterFeature()
+
+-- 4. LOGIKA OPEN/CLOSE
+toggleBtn.MouseButton1Click:Connect(function()
+    mainFrame.Visible = not mainFrame.Visible
+    toggleBtn.Text = mainFrame.Visible and "Close" or "Open"
+end)
+
